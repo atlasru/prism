@@ -23,6 +23,67 @@ inline void QuadSegment(IGraphics *pGraphics, vec2 From, vec2 To, float Width, C
 	pGraphics->QuadsDrawFreeform(&Item, 1);
 }
 
+// The endpoints always coincide with the actual interpolated hook. The shape
+// is sampled from cosmetic time, not gameplay RNG or the frame counter.
+inline void DrawElectricHook(IGraphics *pGraphics, vec2 From, vec2 To, float Time, int Owner, float Intensity, int Quality, ColorRGBA Color)
+{
+	const vec2 Delta = To - From;
+	const float Length = length(Delta);
+	if(Length < 0.001f || Color.a <= 0)
+		return;
+	Intensity = std::clamp(Intensity, 0.0f, 1.0f);
+	const vec2 Normal = vec2(-Delta.y, Delta.x) / Length;
+	const int Count = std::clamp(static_cast<int>(Length / 18.0f), 2, Quality <= 0 ? 16 : Quality == 1 ? 28 : 40);
+	const float Phase = Time * 23.0f + Owner * 1.73f;
+	auto Point = [&](int I) {
+		if(I == 0)
+			return From;
+		if(I == Count)
+			return To;
+		const float T = static_cast<float>(I) / Count;
+		const float Envelope = std::sin(T * pi);
+		const float Wave = 0.7f * std::sin(I * 2.43f + Phase) + 0.3f * std::sin(I * 5.17f - Phase * 0.73f);
+		return mix(From, To, T) + Normal * (Envelope * Wave * Intensity * std::min(9.0f, Length * 0.12f));
+	};
+	pGraphics->TextureClear();
+	pGraphics->QuadsBegin();
+	pGraphics->QuadsSetRotation(0);
+	for(int I = 0; I < Count; ++I)
+	{
+		const vec2 A = Point(I), B = Point(I + 1);
+		if(Quality > 0 && Intensity > 0)
+			QuadSegment(pGraphics, A, B, 5.0f + 4.0f * Intensity, Color.WithAlpha(Color.a * 0.13f * Intensity));
+		QuadSegment(pGraphics, A, B, 1.8f, Color);
+		QuadSegment(pGraphics, A, B, 0.7f, ColorRGBA(0.88f, 0.98f, 1.0f, Color.a * 0.8f));
+	}
+	pGraphics->QuadsEnd();
+	pGraphics->SetColor(1, 1, 1, 1);
+}
+
+inline void DrawElectricImpact(IGraphics *pGraphics, vec2 Center, float Age, int Quality, ColorRGBA Color)
+{
+	constexpr float Duration = 0.38f;
+	if(Age < 0 || Age >= Duration || Color.a <= 0)
+		return;
+	const float T = Age / Duration;
+	const float Radius = 5.0f + 29.0f * (1.0f - (1.0f - T) * (1.0f - T));
+	const float Fade = (1.0f - T) * (1.0f - T);
+	const int Count = Quality <= 0 ? 12 : Quality == 1 ? 20 : 32;
+	pGraphics->TextureClear();
+	pGraphics->QuadsBegin();
+	pGraphics->QuadsSetRotation(0);
+	for(int I = 0; I < Count; ++I)
+	{
+		const vec2 A = Center + direction(I * 2 * pi / Count) * Radius;
+		const vec2 B = Center + direction((I + 1) * 2 * pi / Count) * Radius;
+		if(Quality > 0)
+			QuadSegment(pGraphics, A, B, 5.0f, Color.WithAlpha(Color.a * Fade * 0.12f));
+		QuadSegment(pGraphics, A, B, 1.7f, Color.WithAlpha(Color.a * Fade * 0.8f));
+	}
+	pGraphics->QuadsEnd();
+	pGraphics->SetColor(1, 1, 1, 1);
+}
+
 inline void QuadParticle(IGraphics *pGraphics, vec2 Center, int Mode, float Size, float Phase, ColorRGBA Color)
 {
 	pGraphics->SetColor(Color);

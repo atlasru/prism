@@ -35,3 +35,9 @@ MACRO_CONFIG_INT(PrismHighlightRounding, prism_highlight_rounding, 8, 0, 24, CFG
 MACRO_CONFIG_COL(PrismHookParticleColor, prism_hook_particle_color, 1441600, CFGFLAG_CLIENT | CFGFLAG_SAVE, "HookParticleColor (HSL)")
 MACRO_CONFIG_COL(PrismTrailColor, prism_trail_color, 1441600, CFGFLAG_CLIENT | CFGFLAG_SAVE, "TrailColor (HSL)")
 MACRO_CONFIG_COL(PrismHighlightColor, prism_highlight_color, 1441600, CFGFLAG_CLIENT | CFGFLAG_SAVE, "HighlightColor (HSL)")
+
+// Atmosphere: independent render-only hook appearance, disabled by default.
+MACRO_CONFIG_INT(PrismElectricHookLocal, prism_electric_hook_local, 0, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Replace the local hook chain with electricity")
+MACRO_CONFIG_INT(PrismElectricHookOthers, prism_electric_hook_others, 0, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Replace other visible hook chains with electricity")
+MACRO_CONFIG_INT(PrismElectricHookIntensity, prism_electric_hook_intensity, 55, 0, 100, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Electric hook glow and displacement intensity")
+MACRO_CONFIG_INT(PrismElectricHookImpact, prism_electric_hook_impact, 1, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Expanding ring on electric hook attachment")

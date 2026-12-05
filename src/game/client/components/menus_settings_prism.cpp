@@ -421,6 +421,10 @@ void CMenus::RenderSettingsPrism(CUIRect Screen)
             g_Config.m_PrismHookEffect = (g_Config.m_PrismHookEffect + 1) % 5;
         Toggle("Local hook", &g_Config.m_PrismHookEffectLocal);
         Toggle("Other visible hooks", &g_Config.m_PrismHookEffectOthers);
+        Toggle("Electric local hook", &g_Config.m_PrismElectricHookLocal);
+        Toggle("Electric other hooks", &g_Config.m_PrismElectricHookOthers);
+        Slider("Electric intensity", &g_Config.m_PrismElectricHookIntensity, 0, 100);
+        Toggle("Electric attachment ring", &g_Config.m_PrismElectricHookImpact);
         Color("Particle color", &g_Config.m_PrismHookParticleColor, 6);
         Slider("Particle rate", &g_Config.m_PrismHookParticleRate, 1, 120);
         Slider("Particle cap", &g_Config.m_PrismHookParticleCap, 0, 512);

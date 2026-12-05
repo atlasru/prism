@@ -47,6 +47,9 @@ class CPlayers : public CComponent
 		bool m_TeeSeen = false;
 		bool m_HookSeen = false;
 		float m_SpawnCredit = 0;
+		bool m_ElectricSeen = false;
+		bool m_ElectricAttached = false;
+		double m_ElectricAttachTime = -1.0;
 	};
 	std::array<CPrismOwner, MAX_CLIENTS> m_aPrismOwners{};
 	PrismEffects::CParticlePool m_PrismParticles;

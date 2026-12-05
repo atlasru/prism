@@ -540,6 +540,33 @@ void CPlayers::RenderHook(
 	float d = distance(Pos, HookPos);
 	vec2 Dir = normalize(Pos - HookPos);
 
+	// Atmosphere replaces only the visual chain/head. Retain the normal hand
+	// and use the same endpoints, team opacity and visibility as vanilla.
+	const bool ElectricLocal = ClientId == GameClient()->m_Snap.m_LocalClientId;
+	const bool Electric = g_Config.m_PrismEnabled && in_range(ClientId, MAX_CLIENTS - 1) &&
+		(ElectricLocal ? g_Config.m_PrismElectricHookLocal : g_Config.m_PrismElectricHookOthers);
+	if(Electric && d > 0.001f)
+	{
+		auto &Owner = m_aPrismOwners[ClientId];
+		Owner.m_ElectricSeen = true;
+		const bool Attached = pPlayerChar->m_HookState == HOOK_GRABBED;
+		if(Attached && !Owner.m_ElectricAttached)
+			Owner.m_ElectricAttachTime = m_PrismTime;
+		if(!Attached)
+			Owner.m_ElectricAttachTime = -1.0;
+		Owner.m_ElectricAttached = Attached;
+		const bool CustomColor = ElectricLocal ? g_Config.m_PrismLocalHook : g_Config.m_PrismOtherHook;
+		const ColorRGBA ElectricColor = CustomColor ?
+			color_cast<ColorRGBA>(ColorHSLA(ElectricLocal ? g_Config.m_PrismLocalHookColor : g_Config.m_PrismOtherHookColor)).WithAlpha(Alpha) :
+			ColorRGBA(0.63f, 0.86f, 0.92f, Alpha);
+		PrismEffects::DrawElectricHook(Graphics(), Position, HookPos, static_cast<float>(m_PrismTime), ClientId,
+			g_Config.m_PrismElectricHookIntensity / 100.0f, g_Config.m_PrismEffectQuality, ElectricColor);
+		if(g_Config.m_PrismElectricHookImpact && Attached && Owner.m_ElectricAttachTime >= 0)
+			PrismEffects::DrawElectricImpact(Graphics(), HookPos, static_cast<float>(m_PrismTime - Owner.m_ElectricAttachTime), g_Config.m_PrismEffectQuality, ElectricColor);
+		RenderHand(&RenderInfo, Position, normalize(HookPos - Pos), -pi / 2, vec2(20, 0), Alpha);
+		return;
+	}
+
  // Render-only hook accents use the exact same interpolated endpoints.
  const bool PrismActive = g_Config.m_PrismEnabled && ClientId >= 0;
  const bool Local = ClientId == GameClient()->m_Snap.m_LocalClientId;
@@ -1005,7 +1032,7 @@ void CPlayers::OnRender()
 	for(int Id = 0; Id < MAX_CLIENTS; ++Id)
 	{
 		auto &Owner = m_aPrismOwners[Id];
-		Owner.m_TeeSeen = Owner.m_HookSeen = false;
+		Owner.m_TeeSeen = Owner.m_HookSeen = Owner.m_ElectricSeen = false;
 		if(!IsPlayerInfoAvailable(Id))
 		{
 			Owner = CPrismOwner{};
@@ -1139,6 +1166,11 @@ void CPlayers::OnRender()
 		auto &Owner = m_aPrismOwners[Id];
 		if(!Owner.m_TeeSeen)
 			Owner.m_Trail.Reset();
+		if(!Owner.m_ElectricSeen)
+		{
+			Owner.m_ElectricAttached = false;
+			Owner.m_ElectricAttachTime = -1.0;
+		}
 		if(!Owner.m_HookSeen)
 		{
 			Owner.m_HookValid = false;
